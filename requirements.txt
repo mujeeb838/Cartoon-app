@@ -1,6 +1,1 @@
-flask
-anthropic
-edge-tts
-requests
-moviepy==1.0.3
-gunicorn
+
