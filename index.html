@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#6c3cf0"><link rel="apple-touch-icon" href="/icon-192.png"><title>Cartoon Maker</title>
+<style>body{font-family:sans-serif;max-width:480px;margin:auto;padding:16px}
+textarea,select,button{width:100%;font-size:17px;padding:12px;margin:6px 0;box-sizing:border-box}
+button{background:#6c3cf0;color:#fff;border:0;border-radius:10px}video{width:100%}</style></head>
+<body><h2>🎬 Cartoon Movie Maker</h2>
+<textarea id="p" rows="4" placeholder="Apna idea likho..."></textarea>
+<select id="l"><option value="hindi">Hindi</option><option value="urdu">Urdu</option><option value="english">English</option></select>
+<button onclick="go()">Movie Banao</button><p id="s"></p><div id="v"></div>
+<script>
+async function go(){
+ s.textContent="Shuru...";v.innerHTML="";
+ const r=await fetch("/create",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({prompt:p.value,lang:l.value})});
+ const {job}=await r.json();
+ const t=setInterval(async()=>{
+  const {status}=await (await fetch("/status/"+job)).json();
+  s.textContent=status;
+  if(status=="done"){clearInterval(t);
+   v.innerHTML=`<video controls src="/video/${job}"></video><a href="/video/${job}" download>Download</a>`}
+  if(status.startsWith("error"))clearInterval(t);
+ },3000);}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js");
+</script></body></html>
